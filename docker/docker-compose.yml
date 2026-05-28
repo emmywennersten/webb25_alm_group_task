@@ -1,0 +1,26 @@
+services:
+  db:
+    image: mongo:latest
+    container_name: mongo-db
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password
+    volumes:
+      - ./mongo-data:/data/db
+
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: backend
+    working_dir: /app
+    ports:
+      - "5500:5500"
+    depends_on:
+      - db
+    environment:
+      - MONGODB_URI=mongodb://admin:password@db:27017/alm_group_task?authSource=admin
+      - PORT=5500
+    command: ["npm", "start"]
